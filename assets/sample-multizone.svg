@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2.5in" height="3.5in" viewBox="0 0 180 252">
+  <title>ChromaVeil Tri-Zone Card</title>
+  <!-- Blue Optical Zone (Card Background — Blue/Yellow lens) -->
+  <rect x="0" y="0" width="180" height="252" fill="#0044ff" />
+  <!-- Red Optical Zone (Upper Badge & Spiral Path — Red/Cyan lens) -->
+  <rect x="18" y="20" width="144" height="66" rx="14" fill="#ff0000" />
+  <path
+    fill="none"
+    stroke="#ff0000"
+    stroke-width="14"
+    stroke-linecap="round"
+    d="M28,170 C54,142 126,142 152,170 C134,196 46,196 28,220"
+  />
+  <!-- Green Optical Zone (Center Emblem — Green/Magenta lens) -->
+  <circle cx="90" cy="126" r="46" fill="#00dd44" />
+  <!-- Black Optical Zone (Corner Suit Accents) -->
+  <path
+    fill="#000000"
+    transform="translate(10, 206) scale(2.8)"
+    d="M12.6 15.8l-.6.5l-.6-.5c-2-1.9-3.4-3.1-3.4-4.6C8 10 9 9 10.2 9c.7 0 1.4.3 1.8.8c.4-.5 1.1-.8 1.8-.8c1.2 0 2.2.9 2.2 2.2c0 1.5-1.4 2.7-3.4 4.6Z"
+  />
+  <path
+    fill="#000000"
+    transform="translate(116, 206) scale(2.8)"
+    d="M12.6 15.8l-.6.5l-.6-.5c-2-1.9-3.4-3.1-3.4-4.6C8 10 9 9 10.2 9c.7 0 1.4.3 1.8.8c.4-.5 1.1-.8 1.8-.8c1.2 0 2.2.9 2.2 2.2c0 1.5-1.4 2.7-3.4 4.6Z"
+  />
+</svg>

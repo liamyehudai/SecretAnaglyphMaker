@@ -1,0 +1,226 @@
+import { h, Fragment, useRef } from '../core/reactive.js';
+import { Binary, CircleDot, Dices, Frame, Grid3X3, ImagePlus, LayoutGrid, Palette, Shapes, Sparkles, TextQuote, Trash2, Waves, } from '../core/icons.js';
+import { SliderValueInput } from './SliderValueInput.js';
+const ENGINES = [
+    { id: 'binary-mosaic', name: 'Binary Mosaic', exampleRef: 'Ex 1', icon: h(Binary, { size: 14 }) },
+    { id: 'tangled-scribble', name: 'Scribble Loops', exampleRef: 'Ex 4', icon: h(Waves, { size: 14 }) },
+    { id: 'spirograph-arcs', name: 'Spirograph Web', exampleRef: 'Ex 5', icon: h(CircleDot, { size: 14 }) },
+    { id: 'confetti-stipple', name: 'Confetti Stipple', exampleRef: 'Ex 2', icon: h(Sparkles, { size: 14 }) },
+    { id: 'decoy-text', name: 'Decoy Text', exampleRef: 'Ex 2', icon: h(TextQuote, { size: 14 }) },
+    { id: 'logo-mosaic', name: 'Logo & Mosaic', exampleRef: 'Ex 3', icon: h(LayoutGrid, { size: 14 }) },
+    { id: 'dark-letter-grid', name: 'Dark Cipher Grid', exampleRef: 'Ex 2', icon: h(Grid3X3, { size: 14 }) },
+    { id: 'badge-labyrinth', name: 'Badge Labyrinth', exampleRef: 'Ex 2', icon: h(Shapes, { size: 14 }) },
+];
+const SHAPE_MASKS = [
+    { id: 'rectangle', label: 'Full Rect' },
+    { id: 'rounded-card', label: 'Card' },
+    { id: 'circle', label: 'Circle' },
+    { id: 'speech-bubble', label: 'Speech Bubble' },
+    { id: 'heart', label: 'Heart' },
+    { id: 'star', label: 'Star' },
+    { id: 'hexagon', label: 'Hexagon' },
+];
+const TILE_MOTIFS = [
+    { id: 'maze', label: 'Maze Arcs' },
+    { id: 'rings', label: 'Rings' },
+    { id: 'stripes', label: 'Stripes' },
+    { id: 'dots', label: 'Polka Dots' },
+    { id: 'diamond', label: 'Diamonds' },
+    { id: 'custom-logo', label: 'Custom Logo' },
+];
+export const CamouflagePanel = ({ camo, pair, onChange }) => {
+    const logoInputRef = useRef(null);
+    const update = (patch) => onChange({ ...camo, ...patch });
+    const handleLogoUpload = (file) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            if (typeof reader.result === 'string') {
+                update({ customLogoUrl: reader.result, tileMotif: 'custom-logo' });
+            }
+        };
+        reader.readAsDataURL(file);
+    };
+    return (h("div", { className: "flex flex-col gap-2.5" },
+        h("section", { className: "bg-card border border-white/[0.08] rounded-[10px] overflow-hidden" },
+            h("div", { className: "flex items-center justify-between px-3 py-[9px] border-b border-white/[0.05]" },
+                h("div", { className: "inline-flex items-center gap-[7px] text-[12px] font-semibold text-ink" },
+                    h(Shapes, { size: 14 }),
+                    h("span", null, "Camouflage Texture Engine")),
+                h("button", { type: "button", className: "chip-btn", onClick: () => update({ seed: Math.floor(Math.random() * 99999) + 1 }), title: "Regenerate random texture pattern" },
+                    h(Dices, { size: 12 }),
+                    " Shuffle")),
+            h("div", { className: "px-3 py-[11px] flex flex-col gap-[9px]" },
+                h("div", { className: "grid grid-cols-2 gap-1.5" }, ENGINES.map((eng) => (h("button", { key: eng.id, type: "button", className: `engine-tile ${camo.engine === eng.id ? 'active' : ''}`, onClick: () => update({ engine: eng.id }) },
+                    h("span", { className: "text-[var(--accent-red)]" }, eng.icon),
+                    h("span", { className: "text-[11.5px] font-semibold" }, eng.name),
+                    h("span", { className: "absolute top-[7px] right-2 font-mono text-[9px] text-ink-muted" }, eng.exampleRef))))))),
+        camo.engine === 'binary-mosaic' && (h("section", { className: "bg-card border border-white/[0.08] rounded-[10px] overflow-hidden" },
+            h("div", { className: "flex items-center justify-between px-3 py-[9px] border-b border-white/[0.05]" },
+                h("div", { className: "inline-flex items-center gap-[7px] text-[12px] font-semibold text-ink" },
+                    h(Binary, { size: 14 }),
+                    h("span", null, "Matrix Character Set"))),
+            h("div", { className: "px-3 py-[11px] flex flex-col gap-[9px]" },
+                h("div", { className: "grid grid-cols-3 gap-[5px]" }, ['binary', 'hex', 'symbols', 'suits', 'suits-plus', 'custom'].map((cs) => (h("button", { key: cs, type: "button", className: `mini-mode-btn ${camo.matrixCharset === cs ? 'active' : ''}`, onClick: () => update({ matrixCharset: cs }), title: cs === 'suits'
+                        ? '♥ ♣ ♠ ♦ ﹩ 𓃟'
+                        : cs === 'suits-plus'
+                            ? '♥ ♣ ♠ ♦ ﹩ 𓃟 ꩜ ∞ ֍ ✺ a G'
+                            : undefined }, cs === 'binary'
+                    ? '0 / 1'
+                    : cs === 'hex'
+                        ? 'Hex'
+                        : cs === 'symbols'
+                            ? 'Cipher'
+                            : cs === 'suits'
+                                ? 'Suits'
+                                : cs === 'suits-plus'
+                                    ? 'Suits+'
+                                    : 'Custom')))),
+                camo.matrixCharset === 'custom' && (h("input", { type: "text", className: "studio-input", style: {
+                        fontFamily: '"Apple Symbols", "Noto Sans Symbols 2", "Noto Sans Cham", "Noto Sans Armenian", "Noto Sans Egyptian Hieroglyphs", "Segoe UI Symbol", "JetBrains Mono", sans-serif',
+                    }, value: camo.matrixCustomChars, onChange: (e) => update({ matrixCustomChars: e.target.value }), placeholder: "\u2665\u2663\u2660\u2666\uFE69\uD80C\uDCDF\uAA5C\u221E\u058D\u273AaG" }))))),
+        camo.engine === 'decoy-text' && (h("section", { className: "bg-card border border-white/[0.08] rounded-[10px] overflow-hidden" },
+            h("div", { className: "flex items-center justify-between px-3 py-[9px] border-b border-white/[0.05]" },
+                h("div", { className: "inline-flex items-center gap-[7px] text-[12px] font-semibold text-ink" },
+                    h(TextQuote, { size: 14 }),
+                    h("span", null, "Decoy Cover Text"))),
+            h("div", { className: "px-3 py-[11px] flex flex-col gap-[9px]" },
+                h("input", { type: "text", className: "studio-input", value: camo.decoyText, onChange: (e) => update({ decoyText: e.target.value }), placeholder: "TOP SECRET RED REVEAL..." }),
+                h("div", { className: "flex flex-col gap-[5px]" },
+                    h("label", { className: "text-[11px] font-medium text-ink-secondary" }, "Overlap Pattern"),
+                    h("div", { className: "grid grid-cols-3 gap-[5px]" }, ['interleaved', 'scramble', 'alternating'].map((s) => (h("button", { key: s, type: "button", className: `mini-mode-btn ${camo.decoyOverlapStyle === s ? 'active' : ''}`, onClick: () => update({ decoyOverlapStyle: s }) }, s === 'interleaved' ? 'Paragraph' : s === 'scramble' ? 'Scramble' : 'Top Secret'))))),
+                h("div", { className: "flex flex-col gap-[5px]" },
+                    h("label", { className: "text-[11px] font-medium text-ink-secondary" }, "Decoy Font"),
+                    h("select", { className: "studio-select", value: camo.decoyFontStyle, onChange: (e) => update({ decoyFontStyle: e.target.value }) },
+                        h("option", { value: "mixed" }, "Mixed Eclectic Fonts"),
+                        h("option", { value: "monospace" }, "Monospace Cipher"),
+                        h("option", { value: "serif" }, "Editorial Serif"),
+                        h("option", { value: "bold-sans" }, "Bold Geometric Sans")))))),
+        camo.engine === 'logo-mosaic' && (h("section", { className: "bg-card border border-white/[0.08] rounded-[10px] overflow-hidden" },
+            h("div", { className: "flex items-center justify-between px-3 py-[9px] border-b border-white/[0.05]" },
+                h("div", { className: "inline-flex items-center gap-[7px] text-[12px] font-semibold text-ink" },
+                    h(LayoutGrid, { size: 14 }),
+                    h("span", null, "Repeating Tile Motif"))),
+            h("div", { className: "px-3 py-[11px] flex flex-col gap-[9px]" },
+                h("div", { className: "flex flex-wrap gap-[5px]" }, TILE_MOTIFS.map((m) => (h("button", { key: m.id, type: "button", className: `chip-btn ${camo.tileMotif === m.id ? 'active' : ''}`, onClick: () => update({ tileMotif: m.id }) }, m.label)))),
+                camo.tileMotif === 'custom-logo' && (h(Fragment, null,
+                    h("input", { ref: logoInputRef, type: "file", accept: "image/*", style: { display: 'none' }, onChange: (e) => {
+                            const f = e.target.files?.[0];
+                            if (f)
+                                handleLogoUpload(f);
+                            e.target.value = '';
+                        } }),
+                    h("div", { className: "flex items-center flex-wrap gap-1.5" },
+                        h("button", { type: "button", className: "chip-btn active", onClick: () => logoInputRef.current?.click() },
+                            h(ImagePlus, { size: 12 }),
+                            " ",
+                            camo.customLogoUrl ? 'Replace Cover Logo' : 'Upload Brand Logo'),
+                        camo.customLogoUrl && (h("button", { type: "button", className: "chip-btn", onClick: () => update({ customLogoUrl: null, tileMotif: 'maze' }) },
+                            h(Trash2, { size: 12 }),
+                            " Remove"))),
+                    h("p", { className: "m-0 text-[11px] leading-[1.42] text-ink-muted [&_code]:font-mono [&_code]:text-[10px] [&_code]:text-[var(--accent-cyan)]" },
+                        "Your logo is automatically tinted into pure optical-pass ",
+                        pair.passChannelChar,
+                        "=255 camouflage so it vanishes through the ",
+                        pair.lensAName,
+                        "!")))))),
+        camo.engine === 'badge-labyrinth' && (h("section", { className: "bg-card border border-white/[0.08] rounded-[10px] overflow-hidden" },
+            h("div", { className: "flex items-center justify-between px-3 py-[9px] border-b border-white/[0.05]" },
+                h("div", { className: "inline-flex items-center gap-[7px] text-[12px] font-semibold text-ink" },
+                    h(Shapes, { size: 14 }),
+                    h("span", null, "Vanishing White Decoy Headline"))),
+            h("div", { className: "px-3 py-[11px] flex flex-col gap-[9px]" },
+                h("input", { type: "text", className: "studio-input", value: camo.badgeHeadline, onChange: (e) => update({ badgeHeadline: e.target.value }), placeholder: "Headline (e.g. Red)" }),
+                h("input", { type: "text", className: "studio-input", value: camo.badgeSubline, onChange: (e) => update({ badgeSubline: e.target.value }), placeholder: "Subline (e.g. Reveal)" }),
+                h("p", { className: "m-0 text-[11px] leading-[1.42] text-ink-muted [&_code]:font-mono [&_code]:text-[10px] [&_code]:text-[var(--accent-cyan)]" },
+                    "Pure white text on pure ",
+                    pair.passChannelChar,
+                    "=255 background shares maximum pass luminance \u2014 so the big white headline completely disappears through the",
+                    ' ',
+                    pair.lensAName,
+                    "!")))),
+        camo.engine === 'dark-letter-grid' && (h("section", { className: "bg-card border border-white/[0.08] rounded-[10px] overflow-hidden" },
+            h("div", { className: "flex items-center justify-between px-3 py-[9px] border-b border-white/[0.05]" },
+                h("div", { className: "inline-flex items-center gap-[7px] text-[12px] font-semibold text-ink" },
+                    h(Grid3X3, { size: 14 }),
+                    h("span", null, "Dark Chromatic Grid Settings"))),
+            h("div", { className: "px-3 py-[11px] flex flex-col gap-[9px]" },
+                h("div", { className: "flex items-center flex-wrap gap-1.5" },
+                    h("button", { type: "button", className: `chip-btn ${!camo.darkUseImageMosaic ? 'active' : ''}`, onClick: () => update({ darkUseImageMosaic: false }) }, "Letter Cipher Grid"),
+                    h("button", { type: "button", className: `chip-btn ${camo.darkUseImageMosaic ? 'active' : ''}`, onClick: () => update({ darkUseImageMosaic: true }) }, "Picture / Ishihara Mosaic")),
+                !camo.darkUseImageMosaic && (h("div", { className: "grid grid-cols-2 gap-2.5" },
+                    h("div", { className: "flex flex-col gap-[5px]" },
+                        h("div", { className: "flex items-center justify-between gap-1.5 text-[11.5px] text-ink-secondary" },
+                            h("span", null, "Columns"),
+                            h(SliderValueInput, { value: camo.darkGridCols, min: 10, max: 28, step: 1, decimals: 0, ariaLabel: "Grid columns", onChange: (v) => update({ darkGridCols: Math.round(v) }) })),
+                        h("input", { type: "range", min: 10, max: 28, value: camo.darkGridCols, onChange: (e) => update({ darkGridCols: Number(e.target.value) }) })),
+                    h("div", { className: "flex flex-col gap-[5px]" },
+                        h("div", { className: "flex items-center justify-between gap-1.5 text-[11.5px] text-ink-secondary" },
+                            h("span", null, "Rows"),
+                            h(SliderValueInput, { value: camo.darkGridRows, min: 2, max: 10, step: 1, decimals: 0, ariaLabel: "Grid rows", onChange: (v) => update({ darkGridRows: Math.round(v) }) })),
+                        h("input", { type: "range", min: 2, max: 10, value: camo.darkGridRows, onChange: (e) => update({ darkGridRows: Number(e.target.value) }) }))))))),
+        camo.engine !== 'dark-letter-grid' && (h("section", { className: "bg-card border border-white/[0.08] rounded-[10px] overflow-hidden" },
+            h("div", { className: "flex items-center justify-between px-3 py-[9px] border-b border-white/[0.05]" },
+                h("div", { className: "inline-flex items-center gap-[7px] text-[12px] font-semibold text-ink" },
+                    h(Palette, { size: 14 }),
+                    h("span", null,
+                        "Camouflage Color Palette (",
+                        pair.passChannelChar,
+                        "=",
+                        pair.passCeiling,
+                        " Locked)"))),
+            h("div", { className: "px-3 py-[11px] flex flex-col gap-[9px]" },
+                h("div", { className: "flex flex-col gap-[5px]" }, pair.palettes.map((pal) => (h("button", { key: pal.id, type: "button", className: `palette-row ${camo.paletteId === pal.id ? 'active' : ''}`, onClick: () => update({ paletteId: pal.id }) },
+                    h("span", { className: "inline-flex gap-0.5 shrink-0 [&>span]:w-2.5 [&>span]:h-2.5 [&>span]:rounded-[3px]" }, pal.colors.slice(0, 5).map((c, idx) => (h("span", { key: idx, style: { background: c } })))),
+                    h("span", { className: "truncate" }, pal.name)))))))),
+        h("section", { className: "bg-card border border-white/[0.08] rounded-[10px] overflow-hidden" },
+            h("div", { className: "flex items-center justify-between px-3 py-[9px] border-b border-white/[0.05]" },
+                h("div", { className: "inline-flex items-center gap-[7px] text-[12px] font-semibold text-ink" },
+                    h(Sparkles, { size: 14 }),
+                    h("span", null, "Texture Geometry & Chaos")),
+                h("span", { className: "font-mono text-[10px] text-ink-muted" },
+                    "Seed #",
+                    camo.seed)),
+            h("div", { className: "px-3 py-[11px] flex flex-col gap-[9px]" },
+                h("div", { className: "grid grid-cols-2 gap-2.5" },
+                    h("div", { className: "flex flex-col gap-[5px]" },
+                        h("div", { className: "flex items-center justify-between gap-1.5 text-[11.5px] text-ink-secondary" },
+                            h("span", null, "Density"),
+                            h(SliderValueInput, { value: camo.density, min: 0.18, max: 1.0, step: 0.01, displayScale: 100, decimals: 0, unit: "%", ariaLabel: "Texture density percentage", onChange: (v) => update({ density: v }) })),
+                        h("input", { type: "range", min: 0.18, max: 1.0, step: 0.01, value: camo.density, onChange: (e) => update({ density: Number(e.target.value) }) })),
+                    h("div", { className: "flex flex-col gap-[5px]" },
+                        h("div", { className: "flex items-center justify-between gap-1.5 text-[11.5px] text-ink-secondary" },
+                            h("span", null, "Pattern Scale"),
+                            h(SliderValueInput, { value: camo.scale, min: 0.45, max: 2.0, step: 0.01, decimals: 2, unit: "x", ariaLabel: "Pattern scale multiplier", onChange: (v) => update({ scale: v }) })),
+                        h("input", { type: "range", min: 0.45, max: 2.0, step: 0.01, value: camo.scale, onChange: (e) => update({ scale: Number(e.target.value) }) }))),
+                h("div", { className: "grid grid-cols-2 gap-2.5" },
+                    h("div", { className: "flex flex-col gap-[5px]" },
+                        h("div", { className: "flex items-center justify-between gap-1.5 text-[11.5px] text-ink-secondary" },
+                            h("span", null, "Stroke Weight"),
+                            h(SliderValueInput, { value: camo.strokeWidth, min: 1.0, max: 7.5, step: 0.1, decimals: 1, unit: "px", ariaLabel: "Stroke weight in pixels", onChange: (v) => update({ strokeWidth: v }) })),
+                        h("input", { type: "range", min: 1.0, max: 7.5, step: 0.1, value: camo.strokeWidth, onChange: (e) => update({ strokeWidth: Number(e.target.value) }) })),
+                    h("div", { className: "flex flex-col gap-[5px]" },
+                        h("div", { className: "flex items-center justify-between gap-1.5 text-[11.5px] text-ink-secondary" },
+                            h("span", null, "Organic Chaos"),
+                            h(SliderValueInput, { value: camo.chaos, min: 0, max: 1, step: 0.01, displayScale: 100, decimals: 0, unit: "%", ariaLabel: "Organic chaos percentage", onChange: (v) => update({ chaos: v }) })),
+                        h("input", { type: "range", min: 0, max: 1, step: 0.01, value: camo.chaos, onChange: (e) => update({ chaos: Number(e.target.value) }) }))))),
+        h("section", { className: "bg-card border border-white/[0.08] rounded-[10px] overflow-hidden" },
+            h("div", { className: "flex items-center justify-between px-3 py-[9px] border-b border-white/[0.05]" },
+                h("div", { className: "inline-flex items-center gap-[7px] text-[12px] font-semibold text-ink" },
+                    h(Frame, { size: 14 }),
+                    h("span", null, "Card Shape Mask"))),
+            h("div", { className: "px-3 py-[11px] flex flex-col gap-[9px]" },
+                h("div", { className: "flex flex-wrap gap-[5px]" }, SHAPE_MASKS.map((sm) => (h("button", { key: sm.id, type: "button", className: `chip-btn ${camo.shapeMask === sm.id ? 'active' : ''}`, onClick: () => update({
+                        shapeMask: sm.id,
+                        maskMargin: sm.id === 'rectangle' ? 0 : Math.max(0.03, camo.maskMargin),
+                    }) }, sm.label)))),
+                camo.shapeMask !== 'rectangle' && (h("div", { className: "grid grid-cols-2 gap-2.5", style: { marginTop: 8 } },
+                    h("div", { className: "flex flex-col gap-[5px]" },
+                        h("div", { className: "flex items-center justify-between gap-1.5 text-[11.5px] text-ink-secondary" },
+                            h("span", null, "Border Margin"),
+                            h(SliderValueInput, { value: camo.maskMargin, min: 0.01, max: 0.14, step: 0.01, displayScale: 100, decimals: 0, unit: "%", ariaLabel: "Border margin percentage", onChange: (v) => update({ maskMargin: v }) })),
+                        h("input", { type: "range", min: 0.01, max: 0.14, step: 0.01, value: camo.maskMargin, onChange: (e) => update({ maskMargin: Number(e.target.value) }) })),
+                    h("div", { className: "flex flex-col gap-[5px]" },
+                        h("div", { className: "flex items-center justify-between gap-1.5 text-[11.5px] text-ink-secondary" },
+                            h("span", null, "Paper Backdrop"),
+                            h("input", { type: "color", className: "color-well", value: camo.outerBgColor, onChange: (e) => update({ outerBgColor: e.target.value }) })))))))));
+};
