@@ -1,10 +1,12 @@
 # SecretAnaglyphMaker (ChromaVeil Studio)
 
+> **Live App:** [**https://liamyehudai.github.io/SecretAnaglyphMaker/**](https://liamyehudai.github.io/SecretAnaglyphMaker/)
+
 A zero-build web application for creating, calibrating, printing, and decoding **Red/Cyan**, **Green/Magenta**, and **Blue/Yellow** secret anaglyphs — also known as **drop-out colors**, **secret decoders**, **red mesh**, and **red filigree** artwork.
 
 Built with **pure HTML, CSS, JavaScript (ES Modules), and Tailwind CSS** — no build step, no bundler, and no runtime dependencies required.
 
-![ChromaVeil Studio Interface with Live Spy Lens](assets/examples/studio-preview.png)
+[![ChromaVeil Studio Interface with Live Spy Lens](assets/examples/studio-preview.png)](https://liamyehudai.github.io/SecretAnaglyphMaker/)
 
 ---
 
